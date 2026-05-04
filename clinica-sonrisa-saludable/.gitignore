@@ -1,0 +1,44 @@
+# =========================
+# Node dependencies
+# =========================
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# =========================
+# Coverage (tests)
+# =========================
+coverage/
+
+# =========================
+# Build folders
+# =========================
+dist/
+build/
+
+# =========================
+# Environment variables
+# =========================
+.env
+backend/.env
+frontend/.env
+
+# =========================
+# Local database (SQLite)
+# =========================
+*.db
+prisma/dev.db
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# OS / editor files
+# =========================
+.DS_Store
+Thumbs.db
+.vscode/
+

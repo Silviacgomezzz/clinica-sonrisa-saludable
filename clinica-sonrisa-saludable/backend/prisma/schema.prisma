@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Role {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  users     User[]
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id            String            @id @default(uuid())
+  email         String            @unique
+  password      String
+  firstName     String
+  lastName      String
+  active        Boolean           @default(true)
+  roleId        String
+  role          Role              @relation(fields: [roleId], references: [id])
+  professional  Professional?
+  clinicalRecords ClinicalRecord[] @relation("UserClinicalRecords")
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}
+
+model Professional {
+  id           String        @id @default(uuid())
+  userId       String        @unique
+  user         User          @relation(fields: [userId], references: [id])
+  specialty    String?
+  appointments Appointment[]
+  treatments   Treatment[]
+  createdAt    DateTime      @default(now())
+}
+
+model Patient {
+  id             String          @id @default(uuid())
+  dni            String          @unique
+  firstName      String
+  lastName       String
+  phone          String?
+  email          String?
+  birthDate      DateTime?
+  address        String?
+  deleted        Boolean         @default(false)
+  appointments   Appointment[]
+  clinicalRecords ClinicalRecord[]
+  budgets        Budget[]
+  invoices       Invoice[]
+  treatments     Treatment[]
+  documents      Document[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Appointment {
+  id             String   @id @default(uuid())
+  patientId      String
+  professionalId String
+  startTime      DateTime
+  endTime        DateTime
+  status         String   @default("PROGRAMADA")
+  notes          String?
+  patient        Patient  @relation(fields: [patientId], references: [id])
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  clinicalRecords ClinicalRecord[]
+  createdAt      DateTime @default(now())
+}
+
+
+model ClinicalRecord {
+  id                 String        @id @default(uuid())
+  patientId          String
+  appointmentId      String?
+  diagnosis          String
+  treatmentPerformed String?
+  recommendations    String?
+  observations       String?
+  visitType          String
+  createdById        String
+
+  patient            Patient       @relation(fields: [patientId], references: [id])
+  appointment        Appointment?  @relation(fields: [appointmentId], references: [id])
+  createdBy          User          @relation("UserClinicalRecords", fields: [createdById], references: [id])
+  treatments         Treatment[]
+
+  createdAt          DateTime      @default(now())
+}
+
+
+model Treatment {
+  id               String           @id @default(uuid())
+  patientId        String
+  professionalId   String
+  clinicalRecordId String?
+  budgetId         String?
+  description      String
+  cost             Float
+  date             DateTime
+  status           String           @default("PLANIFICADO")
+
+  patient          Patient          @relation(fields: [patientId], references: [id])
+  professional     Professional     @relation(fields: [professionalId], references: [id])
+  clinicalRecord   ClinicalRecord?  @relation(fields: [clinicalRecordId], references: [id])
+  budget           Budget?          @relation(fields: [budgetId], references: [id])
+
+  createdAt        DateTime         @default(now())
+}
+
+model Budget {
+  id          String       @id @default(uuid())
+  patientId   String
+  description String
+  totalAmount Float
+  approved    Boolean      @default(false)
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  treatments  Treatment[]
+  createdAt   DateTime     @default(now())
+}
+
+model Invoice {
+  id          String    @id @default(uuid())
+  patientId   String
+  totalAmount Float
+  issuedAt    DateTime  @default(now())
+  patient     Patient   @relation(fields: [patientId], references: [id])
+  payments    Payment[]
+}
+
+model Payment {
+  id        String   @id @default(uuid())
+  invoiceId String
+  amount    Float
+  paidAt    DateTime @default(now())
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id])
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  patientId  String
+  name       String
+  path       String
+  uploadedAt DateTime @default(now())
+  patient    Patient  @relation(fields: [patientId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  timestamp DateTime @default(now())
+}
